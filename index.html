@@ -170,6 +170,31 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%;margin:4px 0 8p
   #chartsvg{animation:ink .6s ease-out both}
   @keyframes ink{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
 }
+.plain{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 18px 14px;margin:6px 0 20px}
+.plainhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.ptitle{font-size:24px;font-weight:600;margin-top:2px}
+.pscore{display:flex;align-items:baseline;gap:6px}.pscore b{font-size:40px;line-height:1;color:var(--seal)}
+.pone{font-size:15.5px;line-height:1.85;margin:12px 0}
+.pneeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.pneed{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.6}
+.pneed b{font-size:22px}
+.pbars{display:flex;flex-direction:column;gap:9px}
+.pbar{display:grid;grid-template-columns:96px 120px 34px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.pbar i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.pbar em{display:block;height:8px;border-radius:4px}
+.pbar b{text-align:right}
+#plainprev img{display:block;width:100%;max-width:760px;margin-top:10px;border-radius:10px;border:1px solid var(--line)}
+@media (max-width:600px){.pneeds{grid-template-columns:1fr}.pbar{grid-template-columns:84px minmax(0,1fr) 34px}.pbar .hint{grid-column:1/-1;margin-top:-4px}}
+.deep{margin:0 0 22px}
+.dh{margin:6px 0 10px}
+.dsec{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--panel)}
+.dsec summary{cursor:pointer;font-weight:600;font-size:16px;padding:2px 0}
+.dsec h4{margin:14px 0 6px;font-size:14.5px}
+.dlist{margin:4px 0 8px;padding-left:20px;line-height:1.75;font-size:14.5px}
+.drow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.dtag{display:flex;flex-direction:column;gap:4px}.dtag b{font-size:22px;line-height:1.2}
+.rl{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;align-self:flex-start}
+.dnote{margin-top:10px}
+@media (max-width:600px){.drow{grid-template-columns:64px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -190,8 +215,8 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%;margin:4px 0 8p
         <div class="charthead">
           <div class="layers" id="layers"></div>
           <div class="btns" style="margin:0">
-            <button class="btn" id="b-png" hidden></button>
-            <button class="btn" id="b-svg" hidden></button>
+            <button class="btn" id="b-png"></button>
+            <button class="btn" id="b-svg"></button>
           </div>
         </div>
         <div class="chartscroll" id="chartwrap"></div>
@@ -392,7 +417,7 @@ zh:{
  b_p:'四柱',b_dm:'日主',dmV:'{s}（{yy}{e}）',b_zod:'生肖',b_li:'年界',liV:'以立春 {d} 为界',b_dir:'大运排法',fwd:'顺排',bwd:'逆排',b_qy:'起运',qyV:'{y}岁{m}个月起运，约{date}交运',
  b_luck:'大运一览',c_idx:'序',c_p:'干支',c_years:'年份',c_age:'年龄',c_st:'天干十神',c_bt:'地支十神',c_rate:'评价',c_note:'要点',
  s_str:'日主强弱',s_ling:'得令',s_di:'得地',diV:'强根{a}，弱根{b}',s_zhu:'得助',zhuV:'天干比劫与印星共{n}个',s_score:'同党力量',s_concl:'结论',
- s_cong:'日主极弱且缺少生扶，存在从格的可能，需要专业判断。',
+ s_cong:'自身力量极弱且几乎没有外援，传统上可能属于“从格”（顺从大势的特殊格局），建议请专业人士复核。',
  s_el:'五行统计',c_el:'五行',c_vis:'八字',c_hid:'含藏干',c_w:'力量',s_tg:'十神分布',c_tg:'十神',c_stem:'天干',
  s_sr:'天干关系',s_br:'地支关系',none:'无',adjA:'（紧贴）',adjD:'（隔位）',s_roots:'天干通根',c_strong:'强根',c_weak:'弱根',
  s_cli:'寒暖燥湿',c_temp:'寒暖',c_dry:'燥湿',c_need:'调候需要',notUrgent:'不急',
@@ -401,13 +426,13 @@ zh:{
  p_yl:'月令法参考：月令本气为{s}（{tg}），{tou}。',tou:'已透出天干',notou:'未透出天干',
  gname:'{tg}格',jianlu:'建禄格',yueren:'月刃格',bijie:'比劫格',
  p_m:'三法取用',c_m:'方法',c_read:'判断',c_yong:'用神',c_basis:'依据',m:['扶抑','格局','调候'],
- fyB:'日主{cls}，{cat}最重',fyN:'日主中和，从格局取用',gjB:'{name}，日主{cls}',thB:'{t}，{d}',
+ fyB:'自身{cls}，{cat}最多',fyN:'自身力量平衡，按格局取用',gjB:'{name}，自身{cls}',thB:'{t}，{d}',
  p_final:'综合用神',agree:['三法一致','两法一致','各法不一，以扶抑为主'],
  p_roles:'喜忌体系',c_role:'角色',c_mean:'现实含义',
  p_q:'用神品质',q_li:'有力程度',q_qing:'有情程度',liL:['有力','中等','无力'],liR:'强根{a}，弱根{b}{ling}',lingS:'，得令',
  qingL:['贴身有情','隔位','不透干，藏于地支'],
- p_flags:'格局清浊',f_mix:'官杀混杂：正官与七杀同透。',f_shg:'伤官见官：伤官与正官同透。',
- f_xiaoA:'偏印与食神紧贴，有夺食之虑。',f_xiaoD:'偏印与食神同透但隔位，或有日主通关，影响有限。',f_cai:'财星与印星紧贴，有财坏印之象。',f_bj:'比劫与财星紧贴，有争财之象。',f_clean:'天干配置清纯，未见明显混杂。',
+ p_flags:'格局是否干净',f_mix:'压力来源多头（官杀混杂）：正官与七杀同时出现在天干。',f_shg:'锋芒容易冲撞权威（伤官见官）：伤官与正官同时出现在天干。',
+ f_xiaoA:'想法容易干扰执行（枭神夺食）：偏印与食神紧挨在一起。',f_xiaoD:'想法与执行偶有冲突（枭食隔位）：偏印与食神同时出现但不相邻，影响有限。',f_cai:'追求收入容易损及学业与声誉（财破印）：财星与印星紧挨在一起。',f_bj:'合作中容易为利益相争（比劫争财）：比劫与财星紧挨在一起。',f_clean:'天干配置干净，没有明显的内部矛盾。',
  p_ver:'以经历验证用神',verT:'可对照以下年份的实际经历：天干为用神{u}的年份 {a}；天干为忌神{j}的年份 {b}。若前者普遍顺利、后者普遍吃力，即可确认用神。',
  f_luck:'大运评价',f_years:'流年（未来12年）',f_months:'本年流月',c_month:'月份',c_start:'起始',f_inter:'岁运与原局作用',
  inter:'{x}与{pos}支{b}{rel}',interS:'{x}与{pos}干{s}{rel}',interNone:'与原局无明显冲合',selLuck:'所选大运',selYear:'所选流年',
@@ -1281,7 +1306,7 @@ function tabApply(c){
 const SC={
 zh:{dims:['稳定性','五行流通','格局层次','用神质量','大运整体','运势后劲','事业','财富','学业贵人','婚姻','健康根基','抗压能力','子女缘'],
  short:['稳定','流通','格局','用神','大运','后劲','事业','财富','学业','婚姻','健康','抗压','子女'],
- desc:['日主偏离中和的程度、用神根基与月令日支的完整度','从最旺五行出发的相生链条，以及偏枯与缺失','成格与相神制化，扣除破格因素','用神是否透干、通根、得令，有无受克冲合','约10至70岁大运评级的加权平均，25至55岁权重较高','45岁以后各步大运评级的平均','官杀、印星、食伤的配合与格局取向','财星力量与日主任财能力','印星的力量与喜忌，以及贵人星','配偶星的力量与喜忌，日支的冲刑害合','日主强弱、五行偏枯与寒暖燥湿','官杀的有制有化程度','子女星的力量与喜忌，时柱关系与解救'],
+ desc:['看自身力量是否平衡、最需要的五行有没有根基，以及出生月与配偶宫是否安稳','看五行之间能否一环接一环地顺畅流转，有没有某一类过多或缺失','看命局的主线结构是否成型、有无相互化解的组合，并扣除自相矛盾的因素','看对你最有帮助的五行是否露面、有根、正当时令，有没有被克制或牵绊','看约10至70岁各步大运的整体好坏，其中25至55岁权重最高','看45岁以后的运势是否越走越好','看压力、学习、才华三方面能否配合，以及适合的发展路线','看命中财富的多少，以及自身能否担得起财','看学习能力，以及长辈、贵人的支持力度','看伴侣星的力量与好坏，以及配偶宫是否受冲','看自身强弱、五行是否偏颇、寒热燥湿是否失衡','看外部压力是否得到化解或制约','看子女星的力量与好坏，以及子女宫的状态'],
  boards:['命局结构','格局与用神','运势','专项'],boardsS:['结构','格局','运势','专项'],
  types:['格局型','张力型','根基型','均衡型'],
  scale:['极差','弱','中下','良','优','完美'],
@@ -1289,18 +1314,18 @@ zh:{dims:['稳定性','五行流通','格局层次','用神质量','大运整体
  manual:'手动',reset:'恢复自动',dec:'降低0.5分',inc:'提高0.5分',auto:'自动',
  sum:'汇总',avgB:'板块均值',avgAll:'综合均值',span:'分值跨度',type:'命局类型',top:'最高',spanV:'{a}至{b}',
  foot:'评分为基于传统命理框架的结构化判断，适合用于命盘之间的相对比较。',scaleH:'评分标准',sep:'；',
- ph:{share:'同党{p}%，{cls}',uRootS:'用神有强根',uRootW:'用神有弱根',uRootN:'用神无根',hit:'月令日支见{r}',intact:'月令日支安稳',
-  cv:'五行偏差{v}',gen:'天干相生{n}处',ctrl:'天干相克{n}处',vert:'同柱相生{n}',miss:'缺{els}',sHe:'天干五合{n}处',sChong:'天干相冲{n}处',
-  patM:'以月令定格',helperWeak:'相神根浅',bound:'天干有合绊',burden:'身弱难任',noCombo:'未见相神制化',
-  tou:'透干',notou:'不透',lingS:'得令',lingG:'得生',lingN:'失令',adj:'贴身',ke:'受克',chongU:'受冲',heU:'被合',
-  luckAvg:'加权均分{v}',best:'最佳{p}',worst:'最弱{p}',rootedGuan:'官杀有根且有制化',
-  caiRole:'财星为{r}',cap:'日主{cls}',caiVis:'财星透干',caiRoot:'财星有根',caiHe:'财星被合',
-  yinRole:'印星为{r}',yinTou:'印星透干',yinS:'印有强根',yinW:'印有弱根',yinN:'印无根',
-  spRole:'{s}为{r}',spM:'妻星',spF:'夫星',spNone:'配偶星不现',spPal:'配偶星坐日支',dayRel:'日支见{r}',dayStable:'日支无冲刑害',spHe:'配偶星被合',bj:'比劫争财',
-  skew:'偏枯',cli:'{t}{d}',noGuan:'官杀不显',zhi:'有制',hua:'有化',guanRaw:'杀旺无制',
-  kStar:'子女星{lv}，为{r}',lv:['强','中','弱'],kNone:'子女星不现',kSave:'有生扶之源',kHour:'时干为{r}',kHit:'时支见{r}',kOver:'子女星受制',kRescue:'有解救'},
- combo:{shazhi:'食神制杀',shayin:'杀印相生',shishangcai:'食伤生财',caiguan:'财官相生',shangyin:'伤官配印',bjguan:'比劫用官杀',bjcai:'比劫见财',bjshi:'比劫生食伤'},
- flag:{f_mix:'官杀混杂',f_shg:'伤官见官',f_xiaoA:'枭神夺食',f_xiaoD:'枭食隔位',f_cai:'财破印',f_bj:'比劫争财'}},
+ ph:{share:'自身力量占{p}%，{cls}',uRootS:'最需要的五行根基扎实',uRootW:'最需要的五行有些根基',uRootN:'最需要的五行没有根基',hit:'出生月或配偶宫受到{r}',intact:'出生月与配偶宫安稳',
+  cv:'五行偏差{v}',gen:'天干之间相互生助{n}处',ctrl:'天干之间相互克制{n}处',vert:'同一柱上下相生{n}处',miss:'缺{els}',sHe:'天干相合{n}处',sChong:'天干相冲{n}处',
+  patM:'以出生月定格局',helperWeak:'辅助力量根基较浅',bound:'天干之间有牵绊',burden:'自身偏弱，承担吃力',noCombo:'缺少相互化解的组合',
+  tou:'露面（透干）',notou:'藏而不露',lingS:'正当时令',lingG:'得到时令生扶',lingN:'不当时令',adj:'紧贴本人',ke:'被克制',chongU:'被冲动',heU:'被合走',
+  luckAvg:'大运加权均分{v}',best:'最好的是{p}',worst:'最弱的是{p}',rootedGuan:'压力有根，且得到化解',
+  caiRole:'财星对你是{r}',cap:'自身{cls}',caiVis:'财星露面',caiRoot:'财星有根',caiHe:'财星被合走',
+  yinRole:'印星（学习与贵人）对你是{r}',yinTou:'印星露面',yinS:'印星根基扎实',yinW:'印星有些根基',yinN:'印星没有根基',
+  spRole:'{s}对你是{r}',spM:'妻星',spF:'夫星',spNone:'命中伴侣星不明显',spPal:'伴侣星坐在配偶宫',dayRel:'配偶宫受到{r}',dayStable:'配偶宫安稳，没有冲刑',spHe:'伴侣星被合走',bj:'同辈分走财富（比劫争财）',
+  skew:'五行偏颇',cli:'{t}{d}',noGuan:'外部压力不明显',zhi:'压力得到制约',hua:'压力得到化解',guanRaw:'压力大且缺少化解',
+  kStar:'子女星{lv}，对你是{r}',lv:['强','中等','偏弱'],kNone:'命中子女星不明显',kSave:'有生出子女星的来源',kHour:'时干对你是{r}',kHit:'子女宫受到{r}',kOver:'子女星受到压制',kRescue:'有解救'},
+ combo:{shazhi:'用才华化解压力（食神制杀）',shayin:'压力转化为学识与地位（杀印相生）',shishangcai:'才华带来财富（食伤生财）',caiguan:'财富与地位相互促进（财官相生）',shangyin:'才华配学识（伤官配印）',bjguan:'自身强且有规矩约束（比劫用官杀）',bjcai:'自身强，能担得起财（比劫见财）',bjshi:'自身强且有才华出口（比劫生食伤）'},
+ flag:{f_mix:'压力来源多头（官杀混杂）',f_shg:'锋芒易冲撞权威（伤官见官）',f_xiaoA:'想法干扰执行（枭神夺食）',f_xiaoD:'想法与执行偶有冲突（枭食隔位）',f_cai:'追求收入易损学业与声誉（财破印）',f_bj:'同辈分走财富（比劫争财）'}},
 ja:{dims:['安定性','五行の流通','格局の格','用神の質','大運全体','運勢の伸び','事業','財運','学業と貴人','結婚','健康の基盤','ストレス耐性','子女縁'],
  short:['安定','流通','格局','用神','大運','伸び','事業','財運','学業','結婚','健康','耐性','子女'],
  desc:['日主の中和からの偏り、用神の根、月令と日支の安定','最も強い五行から始まる相生の連なり、偏りと欠落','成格と相神の制化、破格要因を減点','用神の透干・通根・得令、剋冲合の有無','約10〜70歳の大運評価の加重平均（25〜55歳を重視）','45歳以降の大運評価の平均','官殺・印星・食傷の配合と格局の方向','財星の力と日主の担財力','印星の力と喜忌、貴人星','配偶星の力と喜忌、日支の冲刑害合','日主の強弱、五行の偏り、寒暖燥湿','官殺の制化の度合い','子女星の力と喜忌、時柱との関係と救い'],
@@ -1346,7 +1371,7 @@ en:{dims:['Stability','Element flow','Pattern quality','Useful god','Luck overal
  combo:{shazhi:'Eating God controls Killings',shayin:'Killings feed Resource',shishangcai:'Output feeds Wealth',caiguan:'Wealth feeds Power',shangyin:'Hurting Officer with Resource',bjguan:'Companions with Power',bjcai:'Companions with Wealth',bjshi:'Companions feed Output'},
  flag:{f_mix:'mixed Officer and Killings',f_shg:'Hurting Officer meets Officer',f_xiaoA:'Indirect Resource seizes food',f_xiaoD:'Indirect Resource apart from Eating God',f_cai:'Wealth harms Resource',f_bj:'Companions compete for Wealth'}}
 };
-Object.assign(LANGS.zh,{tabs:[...LANGS.zh.tabs,'命局评分']});Object.assign(LANGS.ja,{tabs:[...LANGS.ja.tabs,'命局評価']});Object.assign(LANGS.en,{tabs:[...LANGS.en.tabs,'Chart scores']});
+Object.assign(LANGS.zh,{tabs:['评分与解读',...LANGS.zh.tabs]});Object.assign(LANGS.ja,{tabs:['評価と要約',...LANGS.ja.tabs]});Object.assign(LANGS.en,{tabs:['Scores and summary',...LANGS.en.tabs]});
 const SL=()=>SC[lang];
 const PHf=(k,v)=>{let s=SL().ph[k]||k;if(v)s=s.replace(/\{(\w+)\}/g,(m,p)=>v[p]!==undefined?v[p]:'');return s;};
 const r05=x=>Math.max(0,Math.min(5,Math.round(x*2)/2));
@@ -1543,7 +1568,7 @@ function setManual(sig,i,val){
 function tabScore(){
   const ser=seriesList(),p=pal(),narrow=(($('tabpanel').clientWidth||800)<600);
   const saved=getSaved();
-  let h=`<div class="scorebar"><div class="seg2" role="group">${[[true,SL().v13],[false,SL().v4]].map(([v,t])=>`<button class="btn sm" data-v="${v?1:0}" aria-pressed="${VIEW13===v}">${t}</button>`).join('')}</div></div>`;
+  let h=plainHTML()+deepHTML()+`<div class="scorebar"><div class="seg2" role="group">${[[true,SL().v13],[false,SL().v4]].map(([v,t])=>`<button class="btn sm" data-v="${v?1:0}" aria-pressed="${VIEW13===v}">${t}</button>`).join('')}</div></div>`;
   h+=`<h3>${SL().cmp}</h3><div class="cmp">`+[['cur',SL().cur+(C&&C.inp.name?`（${esc(C.inp.name)}）`:'')],...saved.map(e=>[sigOf(e.f),e.label])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i)
     .map(([k,t])=>{const on=CMP.includes(k),idx=CMP.indexOf(k),col=idx>=0?seriesCols()[idx]:'transparent';return `<label class="chip"><input type="checkbox" data-k="${esc(k)}"${on?' checked':''}${!on&&CMP.length>=4?' disabled':''}><span class="sw" style="background:${col}"></span>${esc(t)}</label>`;}).join('')+`</div>`;
   if(!saved.length)h+=`<p class="hint">${SL().noSaved}</p>`;
@@ -1568,6 +1593,7 @@ function tabScore(){
 }
 function bindScore(){
   const pn=$('tabpanel');if(!pn)return;
+  const bp=$('b-poster');if(bp)bp.onclick=savePoster;
   pn.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{VIEW13=b.dataset.v==='1';renderTab();});
   pn.querySelectorAll('.cmp input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(CMP.length<4&&!CMP.includes(k))CMP.push(k);}else CMP=CMP.filter(x=>x!==k);renderTab();});
   pn.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{const ser=seriesList(),s0=ser.find(s=>s.key==='cur')||ser[0];if(!s0)return;const i=+b.dataset.adj;const nv=Math.max(0,Math.min(5,s0.v[i]+parseFloat(b.dataset.dv)));
@@ -1585,6 +1611,356 @@ function bindScore(){
   wrap.querySelectorAll('.hit').forEach(el=>{el.addEventListener('pointerenter',()=>show(el));el.addEventListener('click',e=>{e.stopPropagation();show(el);});el.addEventListener('focus',()=>show(el));
     el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')tip.hidden=true;});el.addEventListener('blur',()=>{tip.hidden=true;});});
   wrap.addEventListener('click',()=>{tip.hidden=true;});
+}
+
+/* ---------- plain-language summary and share image ---------- */
+const PZ={
+zh:{h:'通俗解读',tag:'八字通俗解读',score:'综合',sum100:'/ 100',gradeL:['偏弱','中下','中等','中上','上等'],gradeP:['需要用心经营的','中等偏下的','中等的','中上的','上等的'],
+ titles:['正直向上 栋梁之材','柔中带韧 稳步向上','光明热情 照亮四方','心思细腻 温暖有光','稳重踏实 厚积薄发','包容务实 润物无声','刚毅果断 越磨越强','珠玉之质 越磨越亮','聪慧灵动 胸怀宽广','聪慧细腻 后劲十足'],
+ meta:['参天大树','花草藤蔓','太阳','烛火灯光','高山','田园沃土','刀剑钢铁','珠玉','江河大海','雨露清泉'],season:['春天','夏天','秋天','冬天'],
+ one:'本人是“{st}{el}”，好比{season}里的{meta}。{cls}最需要的是“{y}”，也就是{act}。{best}整体属于{grade}命格。',
+ clsS:['自身底气偏弱，外部的要求和压力相对较大，借助平台与贵人会事半功倍。','自身力量略显不足，有人支持时发挥最好。','自身力量与外部要求大体平衡，适应力强。','自身能量充足，主见和行动力都强，需要用武之地。','自身能量很足、主见很强，需要足够的挑战和发挥渠道。'],
+ best:'{a}至{b}岁运势最好。',
+ cap:'本人是“{st}{el}”，好比{meta}；生在{season}，{c}',
+ clsShort:['自身力量偏弱，需要外部支持。','自身力量略弱，有人支持时发挥最好。','自身力量与外部要求大体平衡。','自身能量较足，主见和行动力强。','自身能量很足，需要用武之地。'],
+ whose:['他的八字','她的八字'],pillarH:'年、月、日、时四组字，颜色代表五行',pos:['年','月','日（本人）','时'],
+ oneH:'一句话看懂',traitsH:'性格画像',needH:'命里缺什么、补什么',needL:['最需要','有帮助','要少碰'],
+ avoid:['与人硬拼、为朋友过度付出','说话过直、精力分散','为钱冒进、过度追逐钱财','长期过大的压力、硬碰硬','想太多、过度依赖他人'],
+ lucky:'幸运色：{c} ｜ 有利方向：{d}',scoreH:'分项打分',items:['先天底子','后天运势','事业','学业贵人','财运','健康','婚姻感情'],
+ cwH:'事业与财运',cwSub:['事业强于财运','财运强于事业','事业财运齐头并进'],career:'事业',wealth:'财运',
+ cL:['适合路线','适合行业','需要注意'],wL:['钱从哪来','需要避开','时间节奏'],
+ route:['与可靠伙伴合作，或在团队中担当骨干','凭专业、作品与技能立身','经营、业务与资源整合类岗位','在有清晰晋升通道的组织中发展，适合管理岗','重视资质与积累的专业路线，如研究、教育'],
+ avoidW:['高杠杆投资、替人担保','冲动消费、盲目扩张'],careN:['量力而行，避免长期透支','锋芒太露容易与人摩擦，说话留有余地'],
+ timing:'{a}至{b}岁运势最好，适合积累资产',timingNone:'运势起伏较均衡，宜稳中求进',
+ stageH:'人生各阶段运势',age:'{a}至{b}岁',luckN:'{gz}运',rate:['最佳','很好','平稳','偏紧','辛苦'],now:'当前',
+ traitStem:[['正直有担当，做事有原则','积极向上，有领导意识'],['外表温和，内心有韧劲','懂得变通，善于借力'],['热情开朗，乐于助人','光明磊落，有感染力'],['心思细腻，观察力强','外冷内热，重情义'],['稳重踏实，给人安全感','守信可靠，包容力强'],['务实细心，善于照顾人','包容随和，有耐心'],['刚毅果断，敢作敢为','讲义气，有魄力'],['自信有主见，追求精致','聪明有才华，重面子'],['聪明灵活，点子多','心胸开阔，适应力强'],['聪慧细腻，悟性高','善解人意，心思深']],
+ traitCls:['压力大时不爱开口，习惯自己扛','有人支持时发挥最好','处事平衡，适应力强','主见强，行动力足','个性强，不喜欢被管束'],
+ traitPat:['重视同伴，也不乏竞争心','有才华，善于表达','务实，懂得经营','有责任心，能扛压力','好学深思，重视积累'],
+ foot:'仅供传统文化参考 ｜ 人生走向终究取决于个人选择与努力',btn:'生成分析图',previewHint:'图片已生成；手机上可长按图片保存。',
+ gender:['男','女'],hourF:'{b}时',sep:'、',bar:' ｜ '},
+ja:{h:'わかりやすい解説',tag:'八字 わかりやすい解説',score:'総合',sum100:'/ 100',gradeL:['弱め','中の下','中','中の上','上'],gradeP:['工夫が必要な','やや控えめな','標準的な','中の上の','上質な'],
+ titles:['まっすぐ伸びる大樹','しなやかで粘り強い','明るく周りを照らす','繊細で温かな灯','どっしり堅実な山','包容力ある実りの土','剛毅果断の鋼','磨くほど輝く宝石','聡明で懐の深い大河','繊細聡明で後半に伸びる'],
+ meta:['そびえる大樹','草花やつる','太陽','ろうそくの灯','山','田畑の土','鋼の刃','宝石','大河','雨露'],season:['春','夏','秋','冬'],
+ one:'本人は「{st}{el}」で、{season}の{meta}のような存在です。{cls}最も必要なのは「{y}」で、具体的には{act}ことです。{best}全体として{grade}命式です。',
+ clsS:['自分の力はやや控えめで、外からの要求や重圧が大きめです。基盤や支えてくれる人を活かすと効果的です。','自分の力がやや足りず、支えがあるときに最も力を発揮します。','自分の力と外部の要求がほぼ釣り合い、適応力があります。','エネルギーが豊富で、主体性と行動力があります。力を発揮できる場が必要です。','エネルギーが非常に強く主張もはっきりしています。十分な挑戦と発揮の場が必要です。'],
+ best:'{a}〜{b}歳の運勢が最も良好です。',
+ cap:'本人は「{st}{el}」、{meta}にたとえられます。{season}生まれで、{c}',
+ clsShort:['自分の力は弱めで、外からの支えが必要です。','自分の力はやや弱めで、支えがあると力を発揮します。','自分の力と外部の要求がほぼ釣り合っています。','エネルギーが十分で、主体性と行動力があります。','エネルギーが非常に強く、活躍の場が必要です。'],
+ whose:['本人の八字','本人の八字'],pillarH:'年・月・日・時の四柱、色は五行を表します',pos:['年','月','日（本人）','時'],
+ oneH:'ひとことで言うと',traitsH:'性格の特徴',needH:'足りないもの・補うもの',needL:['最も必要','助けになる','控えめに'],
+ avoid:['人と張り合いすぎる、友人に尽くしすぎる','言葉がきつくなる、力が分散する','お金のために無理をする、利益を追いすぎる','長く続く過度な重圧、正面衝突','考えすぎ、人に頼りすぎ'],
+ lucky:'ラッキーカラー：{c} ｜ 吉方位：{d}',scoreH:'項目別スコア',items:['先天の土台','後天の運勢','仕事','学業と貴人','財運','健康','結婚・恋愛'],
+ cwH:'仕事と財運',cwSub:['仕事運が財運より強い','財運が仕事運より強い','仕事と財運のバランスが良い'],career:'仕事',wealth:'財運',
+ cL:['向いている道','向いている業界','注意点'],wL:['お金の入り方','避けたいこと','タイミング'],
+ route:['信頼できる仲間と組む、チームの中核を担う','専門性・作品・スキルで身を立てる','経営・営業・資源をまとめる仕事','昇進の道筋が明確な組織で、管理職として伸びる','資格と積み重ねを重んじる専門職（研究・教育など）'],
+ avoidW:['高レバレッジの投資、他人の保証人','衝動買い、無計画な拡大'],careN:['無理をせず、長期の消耗を避ける','角が立ちやすいので、言葉に余白を残す'],
+ timing:'{a}〜{b}歳が最も好調で、資産形成に向いています',timingNone:'運勢の起伏は穏やかで、堅実に進むのが良策です',
+ stageH:'人生の各段階',age:'{a}〜{b}歳',luckN:'{gz}運',rate:['最良','好調','平穏','やや厳しい','踏ん張り時'],now:'現在',
+ traitStem:[['まっすぐで責任感があり、筋を通す','前向きでリーダー気質'],['物腰は柔らかく、芯が強い','柔軟で、人の力を上手に借りる'],['明るく情熱的で面倒見が良い','裏表がなく、周りを元気にする'],['繊細で観察力が鋭い','外は冷静、内は情に厚い'],['どっしり堅実で安心感がある','信用を守り、包容力がある'],['実務的で気配りができる','穏やかで忍耐強い'],['剛毅果断で行動が早い','義理堅く、迫力がある'],['自信と主張があり、上質を好む','聡明で才能があり、面子を重んじる'],['頭の回転が速く、アイデアが豊富','懐が深く、適応力が高い'],['聡明で繊細、勘が鋭い','人の気持ちを察し、思慮深い']],
+ traitCls:['重圧があっても口に出さず抱え込みがち','支えがあると最も力を発揮する','バランス感覚があり適応力が高い','主張がはっきりし、行動力がある','個性が強く、束縛を嫌う'],
+ traitPat:['仲間を大切にし、競争心もある','才能があり、表現が上手','実務的で、やりくりが上手','責任感が強く、重圧に耐えられる','学び好きで思慮深く、積み重ねを重んじる'],
+ foot:'伝統文化の参考としてご覧ください ｜ 人生を形づくるのはご自身の選択と努力です',btn:'解説画像を作成',previewHint:'画像を作成しました。スマートフォンでは画像を長押しして保存できます。',
+ gender:['男性','女性'],hourF:'{b}の刻',sep:'、',bar:' ｜ '},
+en:{h:'Plain-language summary',tag:'BaZi in plain words',score:'Overall',sum100:'/ 100',gradeL:['Low','Below avg.','Average','Above avg.','Strong'],gradeP:['a chart that needs careful management','a modest chart','an average chart','an above-average chart','a strong chart'],
+ titles:['Upright and growing','Gentle but resilient','Warm and radiant','Thoughtful and quietly warm','Steady and grounded','Nurturing and practical','Decisive and tough','A gem that shines with polish','Bright, fluid and open-minded','Perceptive, with late momentum'],
+ meta:['a tall tree','a flowering vine','the sun','candlelight','a mountain','fertile farmland','tempered steel','a jewel','a great river','rain and dew'],season:['spring','summer','autumn','winter'],
+ one:'The self is {st} {el}, like {meta} in {season}. {cls}What helps most is {y}: {act}. {best}Overall, this is {grade}.',
+ clsS:['Your own reserves are modest compared with outside demands, so platforms and mentors multiply your results. ','You are slightly under-powered and do best with support. ','Your energy and outside demands are roughly balanced, so you adapt well. ','You have plenty of energy, initiative and drive, and need room to use it. ','Your energy and will are very strong and need real challenges and outlets. '],
+ best:'Ages {a} to {b} bring the best luck. ',
+ cap:'The self is {st} {el}, like {meta}, born in {season}. {c}',
+ clsShort:['Its own strength is low and it needs outside support.','It is slightly weak and does best with support.','Its strength and outside demands are roughly balanced.','It has ample energy, initiative and drive.','It is very strong and needs room to act.'],
+ whose:['His chart','Her chart'],pillarH:'Year, month, day, hour; colors show the five elements',pos:['Year','Month','Day (self)','Hour'],
+ oneH:'In one line',traitsH:'Personality',needH:'What helps and what to limit',needL:['Most needed','Helpful','Limit'],
+ avoid:['over-competing or over-giving to friends','blunt words and scattered energy','chasing money too hard','prolonged heavy pressure and head-on clashes','overthinking and over-reliance on others'],
+ lucky:'Lucky colors: {c} | Favorable directions: {d}',scoreH:'Scores',items:['Foundation','Luck path','Career','Learning','Wealth','Health','Marriage'],
+ cwH:'Career and wealth',cwSub:['Career outpaces wealth','Wealth outpaces career','Career and wealth in step'],career:'Career',wealth:'Wealth',
+ cL:['Best path','Good industries','Watch out'],wL:['Where money comes from','Avoid','Timing'],
+ route:['partner with trusted peers or anchor a team','build a career on expertise, craft and skills','business, sales and resource-integration roles','grow in organizations with clear promotion paths; management suits you','credential-based professional paths such as research or education'],
+ avoidW:['high leverage and guaranteeing other people’s loans','impulse spending and overexpansion'],careN:['pace yourself and avoid long-term burnout','sharp edges can cause friction, so leave room in what you say'],
+ timing:'Ages {a} to {b} are strongest; good for building assets',timingNone:'Luck is fairly even; steady progress works best',
+ stageH:'Life stages',age:'Age {a} to {b}',luckN:'{gz} pillar',rate:['Best','Good','Steady','Tight','Demanding'],now:'Now',
+ traitStem:[['upright and principled, takes responsibility','positive, with a leader’s instinct'],['gentle outside, resilient inside','adaptable and good at drawing on support'],['warm, open and generous','straightforward and energizing to others'],['thoughtful and observant','calm outside, warm-hearted inside'],['steady and reassuring','trustworthy, with a big heart'],['practical and caring','easygoing and patient'],['decisive and bold','loyal, with real presence'],['confident, with refined taste','bright and talented, cares about face'],['quick-witted and full of ideas','open-minded and adaptable'],['perceptive and sensitive','empathetic and deep-thinking']],
+ traitCls:['tends to carry stress quietly','performs best with support','balanced and adaptable','opinionated and action-oriented','strong-willed and dislikes being managed'],
+ traitPat:['values peers, with a competitive streak','talented and expressive','practical and good at managing','responsible and handles pressure','studious, reflective, values steady accumulation'],
+ foot:'For cultural reference only | Your choices and effort shape your life',btn:'Create share image',previewHint:'Image ready. On a phone, long-press the image to save it.',
+ gender:['Male','Female'],hourF:'{b} hour',sep:', ',bar:' | '}
+};
+const PZL=()=>PZ[lang]||PZ.zh;
+const pzF=(s,v)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>v[k]!==undefined?v[k]:'');
+const pzCap=s=>lang==='en'&&s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function plainData(c){
+  const Z=PZL(),Lg=L(),sc=scoreChart(c),v=finalScores(sc,getMan()[c.sig]||{});
+  const dm=c.dm,dmE=c.dmE,cat=e=>mod(e-dmE,5),role=c.role,avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+  const yE=c.fin,xE=role.indexOf(1),jE=role.indexOf(4),chE=role.indexOf(3);
+  const total=Math.round(avg(v)*20),gi=total>=76?4:total>=64?3:total>=52?2:total>=40?1:0;
+  const seasonI=Math.floor(mod(c.P[1].b-2,12)/3);
+  const cy=new Date().getFullYear(),lk=c.luck.map(p=>({p,r:rateP(p,c).i}));
+  let best=null;for(let i=0;i+1<lk.length;i++){const a=lk[i],b=lk[i+1];if(a.p.age<15||a.p.age>65)continue;const s=a.r+b.r;if(s<=2&&(!best||s<best.s))best={s,a:a.p.age,b:b.p.age+10};}
+  const st=S[dm],el=Lg.el[dmE],flagT=k=>((IP[lang]&&IP[lang].flag)||IP.zh.flag)[k];
+  const one=pzF(Z.one,{st,el,meta:Z.meta[dm],season:Z.season[seasonI],cls:Z.clsS[c.cls],y:Lg.el[yE],act:Lg.act[cat(yE)],best:best?pzF(Z.best,{a:best.a,b:best.b}):'',grade:Z.gradeP[gi]});
+  const cap=pzF(Z.cap,{st,el,meta:Z.meta[dm],season:Z.season[seasonI],c:Z.clsShort[c.cls]});
+  const traits=[Z.traitStem[dm][0],Z.traitStem[dm][1],Z.traitCls[c.cls],Z.traitPat[c.patCat]].map(pzCap);
+  const needs=[{lab:Z.needL[0],e:yE,ch:Lg.el[yE],txt:pzCap(Lg.act[cat(yE)])}];
+  if(xE>=0)needs.push({lab:Z.needL[1],e:xE,ch:Lg.el[xE],txt:pzCap(Lg.act[cat(xE)])});
+  if(jE>=0)needs.push({lab:Z.needL[2],e:jE,ch:[jE,chE].filter(e=>e>=0).map(e=>Lg.el[e]).join(' '),txt:pzCap(Z.avoid[cat(jE)])});
+  const fav=[yE,xE].filter(e=>e>=0);
+  const lucky=pzF(Z.lucky,{c:fav.map(e=>Lg.color[e]).join(Z.sep),d:fav.map(e=>Lg.dir[e]).join(Z.sep)});
+  const vals=[avg(v.slice(0,4)),avg([v[4],v[5]]),v[6],v[8],v[7],v[10],v[9]],dI=[2,4,6,8,7,10,9];
+  const items=vals.map((x,i)=>({name:Z.items[i],v:Math.round(x*20),note:pzCap(IP[lang].dimM[dI[i]][x<=2?0:x>=3.5?2:1])}));
+  const career={score:Math.round(v[6]*20),items:[[Z.cL[0],pzCap(Z.route[c.patCat])],[Z.cL[1],pzCap(Lg.ind[yE])],[Z.cL[2],pzCap(c.flags.length&&c.flags[0]!=='f_clean'?flagT(c.flags[0]):Z.careN[c.cls>=3?1:0]),true]]};
+  const plainW=t=>lang==='zh'?t.replace(/日主/g,'自身'):lang==='ja'?t.replace(/日主/g,'自分'):t.replace('The day master is','You are').replace('The day master can','You can').replace('Balanced day master;','Your strength is balanced;');
+  const wealth={score:Math.round(v[7]*20),items:[[Z.wL[0],plainW(c.cls<=1?Lg.wW:c.cls>=3?Lg.wS:Lg.wN)],[Z.wL[1],pzCap(c.flags.includes('f_bj')?flagT('f_bj'):Z.avoidW[c.cls<=2?0:1]),true],[Z.wL[2],best?pzF(Z.timing,{a:best.a,b:best.b}):Z.timingNone]]};
+  const cwI=v[6]-v[7]>=0.5?0:v[7]-v[6]>=0.5?1:2;
+  const cur=c.luck.findIndex(p=>cy>=p.startY&&cy<p.startY+10),n=Math.min(6,c.luck.length),st0=Math.max(0,Math.min(cur<0?0:cur-2,c.luck.length-n));
+  const stages=[];for(let i=st0;i<st0+n;i++){const p=c.luck[i],r=lk[i].r;stages.push({age:pzF(Z.age,{a:p.age,b:p.age+10}),name:pzF(Z.luckN,{gz:S[p.s]+B[p.b]}),desc:pzCap(IP[lang].ratePh[r]),r,cur:i===cur});}
+  const g=c.gender==='f'?1:0,inp=c.inp;
+  const info=[inp.name,Z.gender[g],Lg.dateFmt(inp.y,inp.m,inp.d)+' '+pzF(Z.hourF,{b:B[c.P[3].b]}),inp.placeName].filter(Boolean).join(Z.bar);
+  return {title:Z.titles[dm],total,gi,gradeL:Z.gradeL[gi],one,cap,traits,needs,lucky,items,career,wealth,cwSub:Z.cwSub[cwI],stages,info,whose:Z.whose[g],P:c.P};
+}
+function plainHTML(){
+  if(!C)return '';
+  const d=plainData(C),Z=PZL(),p=pal(),bc=v=>v>=70?p.el[0]:v<50?p.ch:p.el[2];
+  return `<div class="plain"><div class="plainhead"><div><div class="hint">${esc(Z.h)}</div><div class="ptitle">${esc(d.title)}</div></div><div class="pscore"><span class="hint">${esc(Z.score)}</span><b>${d.total}</b><span class="hint">${esc(Z.sum100+' '+d.gradeL)}</span></div></div>`+
+    `<p class="pone">${esc(d.one)}</p>`+
+    `<div class="pneeds">${d.needs.map(n=>`<div class="pneed"><span class="hint">${esc(n.lab)}</span><b style="color:${p.el[n.e]}">${esc(n.ch)}</b><span>${esc(n.txt)}</span></div>`).join('')}</div>`+
+    `<div class="pbars">${d.items.map(it=>`<div class="pbar"><span>${esc(it.name)}</span><i><em style="width:${it.v}%;background:${bc(it.v)}"></em></i><b>${it.v}</b><span class="hint">${esc(it.note)}</span></div>`).join('')}</div>`+
+    `<div class="btns"><button class="btn" id="b-poster">${esc(Z.btn)}</button></div><div id="plainprev"></div></div>`;
+}
+const PX={bg:'#16181D',card:'#1F2228',ink:'#EDE6D8',sub:'#DCD5C7',mut:'#B8BEC7',mut2:'#9AA0AA',track:'#2C3038',line:'#3A3F48',gold:'#D4A45A',green:'#7FB77E',red:'#E06A50',hi:'#2A2620',el:['#7FB77E','#E06A50','#D4A45A','#C9CED6','#6FA8DC']};
+const PF_SERIF='"Noto Serif SC","Noto Serif JP","Songti SC","SimSun",serif',PF_SANS='"PingFang SC","Hiragino Sans","Hiragino Kaku Gothic ProN","Microsoft YaHei","Noto Sans SC","Noto Sans JP",sans-serif';
+const pfn=(sz,w,serif)=>`${w||400} ${sz}px ${serif?PF_SERIF:PF_SANS}`;
+const pCol=v=>v>=70?PX.green:v<50?PX.red:PX.gold;
+const P_NOHEAD='，。、；：！？）」』”’,.;:!?)%';
+function pWrap(x,text,maxW){
+  const toks=String(text||'').match(/[A-Za-z0-9'’.,:;!?()%+&\/\-]+\s*|\s+|[\s\S]/g)||[],out=[];let line='';
+  toks.forEach(t=>{if(line===''&&/^\s+$/.test(t))return;const tryL=line+t;
+    if(line&&x.measureText(tryL.replace(/\s+$/,'')).width>maxW&&!P_NOHEAD.includes(t[0])){out.push(line.replace(/\s+$/,''));line=t.replace(/^\s+/,'');}else line=tryL;});
+  if(line.trim())out.push(line.replace(/\s+$/,''));
+  return out.length?out:[''];
+}
+async function makePoster(){
+  if(!C)return null;const d=plainData(C),Z=PZL();
+  try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load(pfn(60,600,true),'命八字'),document.fonts.load(pfn(26,400,true),'命八字')]);}catch(e){}
+  const WD=1600,PAD=72,G=48,CW=(WD-PAD*2-G)/2,HMAX=6000;
+  const cv=document.createElement('canvas');cv.width=WD;cv.height=HMAX;const x=cv.getContext('2d');
+  x.fillStyle=PX.bg;x.fillRect(0,0,WD,HMAX);x.textBaseline='top';
+  const tx=(t,px,py,fs,w,serif,col,al)=>{x.font=pfn(fs,w,serif);x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,px,py);x.textAlign='left';};
+  const tw=(t,fs,w,serif)=>{x.font=pfn(fs,w,serif);return x.measureText(t).width;};
+  const para=(t,px,py,mw,fs,w,serif,col,lh)=>{x.font=pfn(fs,w,serif);const ls=pWrap(x,t,mw);if(col){x.fillStyle=col;ls.forEach((l,i)=>x.fillText(l,px,py+i*lh+(lh-fs)/2));}return ls.length*lh;};
+  const rr=(px,py,w,h,r,fill,stroke,lw)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke();}};
+  const pill=(t,px,py,fs,s)=>{const w=tw(t,fs,s.bold?700:400)+32,h=fs+14;rr(px,py,w,h,h/2,s.fill,s.stroke,1.5);tx(t,px+16,py+7,fs,s.bold?700:400,false,s.color);return w;};
+  const head=(t,px,py,w,rt,rc)=>{tx(t,px,py,30,600,true,PX.ink);if(!rt)return 52;
+    if(tw(t,30,600,true)+tw(rt,20)+24<=w){tx(rt,px+w,py+9,20,400,false,rc||PX.mut2,'right');return 52;}
+    tx(rt,px,py+44,20,400,false,rc||PX.mut2);return 82;};
+  // header
+  const sx=WD-PAD-120,ts=String(d.total),tail=Z.sum100+' '+d.gradeL,nW=tw(ts,110,600,true),lW=tw(Z.score,24),tW=tw(tail,24),px0=sx-40-(lW+12+nW+12+tW),hlW=px0-PAD-32;
+  tx(Z.tag,PAD,PAD,24,400,false,PX.mut2);
+  let hy=PAD+40;hy+=para(d.title,PAD,hy,hlW,72,600,true,PX.ink,88);hy+=6;hy+=para(d.info,PAD,hy,hlW,24,400,false,PX.mut,38);
+  x.save();x.translate(sx+60,PAD+66);x.rotate(-4*Math.PI/180);rr(-60,-60,120,120,8,null,PX.red,4);tx('命',0,-34,60,600,true,PX.red,'center');x.restore();
+  tx(Z.score,px0,PAD+76,24,400,false,PX.mut2);tx(ts,px0+lW+12,PAD+4,110,600,true,PX.gold);tx(tail,px0+lW+12+nW+12,PAD+76,24,400,false,PX.mut2);
+  let y=Math.max(hy,PAD+150)+44,yl=y,yr=y;const L0=PAD,R0=PAD+CW+G;
+  // one-liner
+  {const iw=CW-64,th=para(d.one,0,0,iw,26,400,false,null,44),h=28+44+th+28;rr(L0,yl,CW,h,16,PX.card);tx(Z.oneH,L0+32,yl+28,28,600,true,PX.red);para(d.one,L0+32,yl+72,iw,26,400,false,PX.sub,44);yl+=h+40;}
+  // pillars
+  {yl+=head(d.whose,L0,yl,CW,Z.pillarH);const cw=(CW-48)/4,ch=204;
+   d.P.forEach((p,i)=>{const cx=L0+i*(cw+16),me=i===2;rr(cx,yl,cw,ch,16,PX.card,me?PX.red:null,2);
+     tx(Z.pos[i],cx+cw/2,yl+18,21,me?700:400,false,me?PX.red:PX.mut2,'center');
+     [[S[p.s],SE(p.s)],[B[p.b],BE[p.b]]].forEach(([g,e],k)=>{const gy=yl+58+k*70,eln=L().el[e],w1=tw(g,58,600,true),w2=tw(eln,18),sx0=cx+cw/2-(w1+6+w2)/2;tx(g,sx0,gy,58,600,true,PX.el[e]);tx(eln,sx0+w1+6,gy+38,18,400,false,PX.el[e]);});});
+   yl+=ch+14;yl+=para(d.cap,L0,yl,CW,22,400,false,PX.mut,36)+40;}
+  // traits
+  {yl+=head(Z.traitsH,L0,yl,CW);const cw=(CW-14)/2;
+   for(let r=0;r<2;r++){const ts=[d.traits[r*2],d.traits[r*2+1]],h=Math.max(...ts.map(t=>para(t,0,0,cw-44,23,400,false,null,37)))+40;
+     ts.forEach((t,k)=>{const cx=L0+k*(cw+14);rr(cx,yl,cw,h,14,PX.card);para(t,cx+22,yl+20,cw-44,23,400,false,PX.sub,37);});yl+=h+14;}
+   yl+=26;}
+  // needs
+  {yl+=head(Z.needH,L0,yl,CW);const n=d.needs.length,cw=(CW-14*(n-1))/n,h=20+26+8+46+8+Math.max(...d.needs.map(q=>para(q.txt,0,0,cw-36,21,400,false,null,34)))+20;
+   d.needs.forEach((q,k)=>{const cx=L0+k*(cw+14),col=PX.el[q.e];rr(cx,yl,cw,h,14,PX.card,k===0?col:null,2);tx(q.lab,cx+18,yl+20,20,400,false,PX.mut2);
+     let fs=40;while(fs>22&&tw(q.ch,fs,600,true)>cw-36)fs-=2;tx(q.ch,cx+18,yl+54,fs,600,true,col);para(q.txt,cx+18,yl+108,cw-36,21,400,false,PX.sub,34);});
+   yl+=h+14;yl+=para(d.lucky,L0,yl,CW,22,400,false,PX.mut,36);}
+  // scores
+  {yr+=head(Z.scoreH,R0,yr,CW);const nW=124,bW=150,vW=44,gp=16,noteX=nW+bW+vW+gp*3,noteW=CW-noteX;
+   d.items.forEach(it=>{const nh=para(it.note,0,0,noteW,21,400,false,null,32),h=Math.max(36,nh),cyy=yr+h/2,col=pCol(it.v);
+     let fs=23;while(fs>15&&tw(it.name,fs,500)>nW)fs--;tx(it.name,R0,cyy-fs/2-2,fs,500,false,PX.ink);
+     rr(R0+nW+gp,cyy-5,bW,10,5,PX.track);if(it.v>0)rr(R0+nW+gp,cyy-5,Math.max(10,bW*it.v/100),10,5,col);
+     tx(String(it.v),R0+nW+gp+bW+gp+vW,cyy-15,26,600,true,col===PX.gold?PX.ink:col,'right');
+     para(it.note,R0+noteX,cyy-nh/2,noteW,21,400,false,PX.mut,32);yr+=h+18;});
+   yr+=22;}
+  // career and wealth
+  {yr+=head(Z.cwH,R0,yr,CW,d.cwSub,PX.gold);const cw=(CW-16)/2,iw=cw-48,cards=[[Z.career,d.career],[Z.wealth,d.wealth]];
+   const hOf=cd=>24+48+16+cd.items.reduce((s,it)=>s+30+para(it[1],0,0,iw,21,400,false,null,34)+16,0)-16+24,h=Math.max(...cards.map(q=>hOf(q[1])));
+   cards.forEach(([nm0,cd],k)=>{const cx=R0+k*(cw+16),col=pCol(cd.score);rr(cx,yr,cw,h,16,PX.card,col,2);tx(nm0,cx+24,yr+24,34,600,true,PX.ink);tx(String(cd.score),cx+cw-24,yr+22,38,600,true,col,'right');
+     let iy=yr+88;cd.items.forEach(it=>{tx(it[0],cx+24,iy,19,700,false,it[2]?PX.red:col);iy+=30;iy+=para(it[1],cx+24,iy,iw,21,400,false,PX.sub,34)+16;});});
+   yr+=h;}
+  // life stages
+  y=Math.max(yl,yr)+44;y+=head(Z.stageH,PAD,y,WD-PAD*2);
+  {const n=d.stages.length,cw=(WD-PAD*2-16*(n-1))/n,iw=cw-36;
+   const PS=[{fill:PX.green,color:PX.bg,bold:true},{fill:PX.gold,color:PX.bg,bold:true},{stroke:PX.gold,color:PX.gold},{stroke:PX.line,color:PX.mut2},{stroke:PX.red,color:PX.red}];
+   const h=20+30+8+34+8+Math.max(...d.stages.map(s=>para(s.desc,0,0,iw,20,400,false,null,32)))+14+33+20;
+   d.stages.forEach((s,k)=>{const cx=PAD+k*(cw+16);rr(cx,y,cw,h,14,s.cur?PX.hi:PX.card,s.cur?PX.gold:null,2);
+     tx(s.age,cx+18,y+20,20,s.cur?700:400,false,s.cur?PX.gold:PX.mut2);
+     if(s.cur)tx(Z.now,cx+cw-18,y+20,20,700,false,PX.gold,'right');
+     tx(s.name,cx+18,y+58,25,700,false,PX.ink);
+     para(s.desc,cx+18,y+100,iw,20,400,false,s.cur?PX.sub:PX.mut,32);
+     pill(Z.rate[s.r],cx+18,y+h-53,19,PS[s.r]);});
+   y+=h;}
+  y+=40;tx(Z.foot,WD/2,y,20,400,false,PX.mut2,'center');y+=30+PAD-20;
+  const out=document.createElement('canvas');out.width=WD;out.height=Math.ceil(Math.min(y,HMAX));out.getContext('2d').drawImage(cv,0,0);return out;
+}
+async function savePoster(){
+  const btn=$('b-poster');if(btn)btn.disabled=true;
+  try{const cv=await makePoster();if(!cv)return;const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;
+    const fn=exportName('png').replace(/^bazi-/,'bazi-report-'),url=URL.createObjectURL(blob),pv=$('plainprev');
+    if(pv)pv.innerHTML=`<p class="hint">${esc(PZL().previewHint)}</p><img src="${url}" alt="${esc(PZL().btn)}">`;
+    let done=false;if(DL){try{await DL.save({filename:fn,data:blob});done=true;}catch(e){}}
+    if(!done){const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();}
+  }catch(e){}finally{if(btn)btn.disabled=false;}
+}
+
+/* ---------- in-depth reading: foundation, favorable and unfavorable elements, how to strengthen ---------- */
+const DZ={
+zh:{h:'命理深度解读',
+ fH:'先天底子：长处与短板',fIntro:'先天底子 {v} 分，由下面四项平均而来：',fItems:['自身平衡','五行流通','格局清纯','用神得力'],fItemD:['自身强弱是否适中、根基是否稳','五行能否顺畅流转、有无缺失','命局主线是否清晰成型','最需要的五行是否露面、有根、当令'],
+ strH:'长处',weakH:'短板',noStr:'没有特别突出的长处，各方面较为平均。',noWeak:'没有明显的短板。',
+ sPat:'格局主线与用神一致（格神即用神）：天赋方向就是成功路径，越发挥越顺。',sRooted:'用神{u}露面且在地支有扎实的根，力量可靠。',sTou:'用神{u}在天干露面，作用直接。',sLing:'用神{u}正当时令，得到季节助力。',sAgree:'扶抑、格局、调候三种方法结论一致，判断可靠。',sBal:'自身力量适中，进退自如，适应力强。',sFull:'五行俱全，没有缺失。',sCombo:'命中有好的组合：{n}。',
+ wMiss:'命中完全没有{e}（{cat}）。',wMissGood:'而{e}恰恰是对你有利的五行，这是最主要的缺口，需要靠大运和后天去补。',wMissBad:'不过{e}对你本就不利，缺了影响不大。',wMissMid:'它对你作用一般，影响有限。',
+ wHeavy:'{e}过多，约占全局{p}%。',wHeavyGen:'{e}生{u}本是好事，但生得过多反而把{u}压住（{e}多{u}埋），表现为有能力却发挥不出来。',wHeavySelf:'与自身同类的力量过剩，容易固执己见、与人硬拼。',wHeavyBad:'这股力量对你不利且占比过大，是命局失衡的主要来源。',
+ wCli:'命局{t}、{d}，需要{e}来调候，但命中{has}{e}。',hasNo:'完全没有',hasWeak:'只有很少的',
+ wAdj:'不利的{j}紧贴用神{u}（{pos}），{j}克{u}，等于近距离压制用神。',wRel:'地支有刑冲：{list}。',relP:'{r}（涉及{p}）',
+ wNoRoot:'用神{u}在地支没有根，力量偏虚。',wNoTou:'用神{u}藏而不露，需要等大运把它引出来。',
+ pal:['年柱：早年、长辈','月柱：父母、成长环境','日柱：自己与配偶','时柱：子女、晚年'],stN:['年干','月干','日干','时干'],brN:['年支','月支','日支','时支'],adjT:'{a}与{b}相邻',
+ roleH:'需要的五行与忌讳的五行',roleIntro:'按对你的作用排列五种五行，并说明原因。',catM:['自己、同伴与自信','才华、表达与创造','财富、资源与经营','规则、压力与地位','学识、贵人与庇护'],
+ prTou:'天干露面{n}处',prHid:'藏在地支里',prNone:'命中没有',
+ yWeakYin:'你自身偏弱，{e}生扶你，相当于补给与靠山。',yWeakBj:'你自身偏弱，{e}与你同类，直接帮你分担压力。',yStrongShi:'你自身力量过剩，{e}帮你把多余的力量“泄”出去，对应发挥才华。',yStrongCai:'你自身力量过剩，去克制{e}要花力气，正好“耗”掉多余的力量；而“我克者为财”，它同时是你的财富。',yStrongGuan:'你自身力量过剩，{e}来“克”你、约束你，让力量有规矩地发挥。',yStrongYin:'按格局需要取{e}，用来护住命局主线。',yStrongBj:'按格局需要取{e}，帮你担起命局中较重的部分。',yBal:'你自身力量适中，按格局取{e}为用，最能成就命局主线。',yPat:'它同时是格局的主线（格神即用神）。',yTiao:'它还能调候：命局{t}、{d}，正需要{e}来平衡。',
+ xGenU:'{e}生扶用神{u}，帮用神更好地发挥作用。',xFromU:'用神{u}生{e}，形成“{u}→{e}”的链条，把力量进一步转化为{m}。',xHelp:'{e}与用神{u}配合，共同平衡命局。',xTiao:'它也是调候所需。',
+ jKe:'它直接克制用神{u}，等于攻击你最需要的力量。',jFeed:'它让本已过剩的你更旺，命局更失衡。',jDrain:'它进一步消耗、压制本已偏弱的你。',jGenJi:'它生助{j}，是不利力量的“帮凶”。',jHot:'它让本已燥热的命局更燥热。',jCold:'它让本已寒湿的命局更寒湿。',jHidden:'天干上看不明显，但藏在地支里，势力不小。',
+ idle:'对命局影响不大，属于“旁观者”。',keNote:'说明：五行的“克”并不等于坏。以日主为中心，我克者为财、克我者为官。身强的人去克、被克，正是在消耗和约束过剩的力量；身弱的人才会觉得它们是负担。',
+ howH:'怎么补：具体可以做什么',howY:'补{e}（{r}）',howJ:'少碰{e}（{r}）',howCol:'有利颜色：{c}　有利方向：{d}',howInd:'适合行业：{i}',howColJ:'可少用的颜色：{c}',
+ act:[['多与志同道合的伙伴合作，组建可靠的团队','坚持运动，增强体力与自信','遇事敢于表达立场，不过度迁就他人'],['多输出：写作、讲课、做作品、展示专业','把才华产品化，建立能持续展示的作品集','多交流表达，把想法说出来、做出来'],['记账与预算，清楚钱从哪来、到哪去','把专业明码标价，主动谈薪、报价','定投或固定储蓄，让财富细水长流','多参与经营、业务、管理资源类的事务'],['给自己设定清晰的目标与期限','进入有制度、有晋升通道的组织','主动承担责任，在压力中锻炼','培养自律的作息与习惯'],['持续学习、考证进修','亲近导师与长辈，争取贵人指点','保证休息，给自己留出思考与充电的时间','依托平台与资质背书']],
+ elAct:[['多接触绿植与自然，徒步、园艺','早晨与春季适合规划和启动新事'],['多晒太阳，保持运动与热情','多参加社交与公开表达的场合'],['作息规律，饮食稳定','在固定的领域深耕，积累信用与口碑'],['做事讲规则、重条理，定期整理与断舍离','秋季适合收尾、复盘与做决定'],['多喝水，亲近水边，游泳或泡温泉','多交流、多走动，保持灵活变通','晚上九点到十一点适合安静规划，十一点前休息']],
+ avoid:[['避免与人硬拼、意气用事','与亲友合伙务必权责清楚，不替人担保'],['说话留余地，避免锋芒太露','不同时铺开太多事情，防止精力分散'],['不为钱冒进，避免高杠杆与投机','不为追逐收入牺牲学业、健康与声誉'],['避免长期处于过大的压力环境','不硬碰硬，学会拒绝不合理的要求'],['避免想太多、拖延不行动','减少对他人的依赖，跳出舒适区']],
+ sep:'、',colon:'：',foot:'以上依据传统子平法与本程序的计算，仅供文化参考。'},
+ja:{h:'命式の詳しい解説',
+ fH:'先天の土台：長所と弱点',fIntro:'先天の土台は {v} 点で、次の4項目の平均です：',fItems:['自分のバランス','五行の流れ','格局の明確さ','用神の力'],fItemD:['自分の強弱が適度で、根が安定しているか','五行が滞りなく巡り、欠けがないか','命式の主軸がはっきりしているか','最も必要な五行が表に出て、根があり、季節に合っているか'],
+ strH:'長所',weakH:'弱点',noStr:'特に突出した長所はなく、全体にバランス型です。',noWeak:'目立った弱点はありません。',
+ sPat:'格局の主軸と用神が一致しています（格神即用神）。才能の方向がそのまま成功への道になり、発揮するほど順調です。',sRooted:'用神の{u}が天干に出ており、地支にもしっかり根があります。',sTou:'用神の{u}が天干に出ており、働きが直接的です。',sLing:'用神の{u}が季節の勢いを得ています。',sAgree:'扶抑・格局・調候の三つの方法の結論が一致しており、判断の信頼性が高いです。',sBal:'自分の力が適度で、柔軟に対応できます。',sFull:'五行がすべてそろっています。',sCombo:'良い組み合わせがあります：{n}。',
+ wMiss:'命式に{e}（{cat}）がまったくありません。',wMissGood:'しかも{e}はあなたに有利な五行なので、これが最大の欠けです。大運や日々の工夫で補う必要があります。',wMissBad:'ただし{e}はもともと不利な五行なので、影響は小さいです。',wMissMid:'働きは中程度で、影響は限定的です。',
+ wHeavy:'{e}が多すぎ、全体の約{p}%を占めます。',wHeavyGen:'{e}が{u}を生むのは本来良いことですが、多すぎると逆に{u}を埋もれさせます（{e}多{u}埋）。力があるのに発揮できない形になりがちです。',wHeavySelf:'自分と同じ力が過剰で、意地を張ったり人と張り合ったりしがちです。',wHeavyBad:'不利な力が大きな割合を占め、命式の偏りの主な原因になっています。',
+ wCli:'命式は{t}・{d}で、調候に{e}が必要ですが、命式には{e}が{has}。',hasNo:'まったくありません',hasWeak:'わずかしかありません',
+ wAdj:'不利な{j}が用神の{u}に隣接しており（{pos}）、{j}が{u}を剋して用神を直接抑えています。',wRel:'地支に刑・冲があります：{list}。',relP:'{r}（{p}）',
+ wNoRoot:'用神の{u}は地支に根がなく、力が弱めです。',wNoTou:'用神の{u}は表に出ておらず、大運で引き出されるのを待つ形です。',
+ pal:['年柱：若年期・目上','月柱：両親・成長環境','日柱：自分と配偶者','時柱：子ども・晩年'],stN:['年干','月干','日干','時干'],brN:['年支','月支','日支','時支'],adjT:'{a}と{b}が隣接',
+ roleH:'必要な五行と避けたい五行',roleIntro:'五つの五行を、あなたへの働きの順に並べ、理由を説明します。',catM:['自分・仲間・自信','才能・表現・創造','財・資源・経営','規律・重圧・地位','学び・恩人・庇護'],
+ prTou:'天干に{n}つ',prHid:'地支に蔵されている',prNone:'命式にない',
+ yWeakYin:'あなたは自分の力が弱めなので、{e}があなたを生み支える補給源になります。',yWeakBj:'あなたは自分の力が弱めなので、同じ仲間である{e}が重圧を分担してくれます。',yStrongShi:'あなたは力が余っているので、{e}がその余分な力を外へ「洩らし」、才能の発揮につながります。',yStrongCai:'あなたは力が余っているので、{e}を剋すのに力を使い、余分な力を「消耗」できます。しかも「我が剋すものは財」で、{e}はあなたの財でもあります。',yStrongGuan:'あなたは力が余っているので、{e}があなたを「剋し」、力に規律を与えます。',yStrongYin:'格局の必要から{e}を用い、命式の主軸を守ります。',yStrongBj:'格局の必要から{e}を用い、命式の重い部分を支えます。',yBal:'自分の力が適度なので、格局に従って{e}を用いるのが最も主軸を生かします。',yPat:'{e}は格局の主軸そのものでもあります（格神即用神）。',yTiao:'さらに調候の役割もあります。命式は{t}・{d}で、まさに{e}が必要です。',
+ xGenU:'{e}は用神の{u}を生み、用神の働きを助けます。',xFromU:'用神の{u}が{e}を生み、「{u}→{e}」の流れで力をさらに{m}へと変えます。',xHelp:'{e}は用神の{u}と協力して命式のバランスを取ります。',xTiao:'調候にも必要です。',
+ jKe:'用神の{u}を直接剋し、最も必要な力を攻撃します。',jFeed:'すでに余っているあなたの力をさらに強め、偏りを大きくします。',jDrain:'すでに弱めのあなたをさらに消耗させ、抑えます。',jGenJi:'{j}を生み助ける「加担者」です。',jHot:'すでに熱く乾いた命式をさらに熱く乾かします。',jCold:'すでに冷えて湿った命式をさらに冷やします。',jHidden:'天干には目立ちませんが、地支に蔵されて勢いがあります。',
+ idle:'命式への影響は小さく、「傍観者」です。',keNote:'補足：五行の「剋」は悪いことではありません。日主から見て、我が剋すものは財、我を剋すものは官です。身強の人にとっては、剋すことも剋されることも余分な力を消耗・規律する働きになり、負担になるのは身弱の場合です。',
+ howH:'補い方：具体的にできること',howY:'{e}を補う（{r}）',howJ:'{e}を控える（{r}）',howCol:'ラッキーカラー：{c}　吉方位：{d}',howInd:'向いている業界：{i}',howColJ:'控えめにしたい色：{c}',
+ act:[['志を同じくする仲間と協力し、信頼できるチームを作る','運動を続け、体力と自信をつける','自分の立場をはっきり伝え、人に合わせすぎない'],['アウトプットを増やす：執筆・講義・作品づくり・専門性の発信','才能を形にして、継続的に見せられる作品集を作る','考えを言葉と行動にして表現する'],['家計簿と予算で、お金の出入りを把握する','専門性に値段をつけ、報酬交渉を主体的に行う','積立や定額貯蓄で、少しずつ資産を育てる','経営・営業・資源管理に関わる仕事に参加する'],['明確な目標と期限を設定する','制度と昇進ルートのある組織に身を置く','責任を引き受け、重圧の中で鍛える','規律ある生活習慣を身につける'],['学び続け、資格取得や研修に取り組む','師や目上の人に学び、恩人の助言を得る','休息を確保し、考えて充電する時間を持つ','組織や資格の後ろ盾を活かす']],
+ elAct:[['植物や自然に触れる、ハイキングや園芸','朝や春は計画づくりや新しいことの始動に向く'],['日光を浴び、運動と情熱を保つ','人と交流し、人前で表現する場に出る'],['規則正しい生活と安定した食事','一つの分野に根を張り、信用と評判を積み上げる'],['ルールと筋道を大切にし、定期的に整理・断捨離する','秋は締めくくり・振り返り・決断に向く'],['水をよく飲み、水辺に親しむ、水泳や温泉','人と交流し、よく動き、柔軟さを保つ','夜9〜11時は静かな計画に向き、11時前に休む']],
+ avoid:[['人と張り合う、感情的に動くことを避ける','身内や友人との共同事業は責任を明確に、保証人にならない'],['言葉に余白を残し、角を立てすぎない','手を広げすぎず、力の分散を防ぐ'],['お金のために無理をせず、高レバレッジや投機を避ける','収入のために学び・健康・評判を犠牲にしない'],['過度な重圧の環境に長くいない','正面衝突を避け、不当な要求は断る'],['考えすぎて行動が遅れることを避ける','人への依存を減らし、居心地のよい場所から出る']],
+ sep:'、',colon:'：',foot:'伝統的な子平法と本ツールの計算に基づくもので、文化的な参考としてご覧ください。'},
+en:{h:'In-depth reading',
+ fH:'Foundation: strengths and weak spots',fIntro:'The foundation score of {v} is the average of these four items:',fItems:['Self balance','Elemental flow','Pattern clarity','Useful-element strength'],fItemD:['whether your own strength is moderate and well rooted','whether the elements flow smoothly with nothing missing','whether the chart has a clear main structure','whether the most needed element shows, is rooted and in season'],
+ strH:'Strengths',weakH:'Weak spots',noStr:'No standout strength; the chart is fairly even.',noWeak:'No obvious weak spot.',
+ sPat:'The pattern and the useful element point the same way: your natural talent is also your path to success.',sRooted:'The useful element {u} shows in the stems and is firmly rooted in the branches.',sTou:'The useful element {u} shows in the stems, so it works directly.',sLing:'The useful element {u} is in season.',sAgree:'The strength, pattern and climate methods all agree, so the reading is reliable.',sBal:'Your own strength is moderate, so you adapt well.',sFull:'All five elements are present.',sCombo:'Helpful combinations: {n}.',
+ wMiss:'There is no {e} ({cat}) anywhere in the chart.',wMissGood:'{E} is one of your favorable elements, so this is the main gap; luck periods and daily habits need to supply it.',wMissBad:'{E} is unfavorable for you anyway, so the gap matters little.',wMissMid:'Its role is neutral, so the impact is limited.',
+ wHeavy:'{E} is excessive, about {p}% of the chart.',wHeavyGen:'{E} feeding {u} is good, but too much of it buries {u}: ability that cannot come out.',wHeavySelf:'Your own kind of energy is excessive, which can make you stubborn or overly competitive.',wHeavyBad:'This unfavorable force takes up too much of the chart and is the main source of imbalance.',
+ wCli:'The chart is {t} and {d}; it needs {e} to balance the climate, but there is {has} {e}.',hasNo:'no',hasWeak:'very little',
+ wAdj:'Unfavorable {j} sits right next to the useful element {u} ({pos}); {j} controls {u} at close range.',wRel:'Branch clashes or punishments: {list}.',relP:'{r} (involving {p})',
+ wNoRoot:'The useful element {u} has no root in the branches, so it is weak.',wNoTou:'The useful element {u} stays hidden and needs a luck period to bring it out.',
+ pal:['year pillar: early years, elders','month pillar: parents, upbringing','day pillar: self and spouse','hour pillar: children, later life'],stN:['year stem','month stem','day stem','hour stem'],brN:['year branch','month branch','day branch','hour branch'],adjT:'{a} next to {b}',
+ roleH:'Elements you need and elements to limit',roleIntro:'The five elements in order of how they work for you, with the reasons.',catM:['self, peers and confidence','talent, expression and creativity','wealth, resources and management','rules, pressure and status','learning, mentors and protection'],
+ prTou:'{n} in the stems',prHid:'hidden in the branches',prNone:'absent',
+ yWeakYin:'You are on the weak side, and {e} feeds you like supplies and backing.',yWeakBj:'You are on the weak side, and {e}, your own kind, shares the load.',yStrongShi:'You have surplus energy, and {e} lets it flow out as talent and expression.',yStrongCai:'You have surplus energy; controlling {e} uses it up, and what you control is your wealth.',yStrongGuan:'You have surplus energy, and {e} disciplines it so it is used well.',yStrongYin:'The pattern calls for {e} to protect the chart’s main line.',yStrongBj:'The pattern calls for {e} to help carry the heavier parts of the chart.',yBal:'Your strength is moderate, so following the pattern and using {e} serves the chart best.',yPat:'It is also the pattern’s own element.',yTiao:'It also balances the climate: the chart is {t} and {d} and needs {e}.',
+ xGenU:'{E} feeds the useful element {u} and helps it work.',xFromU:'The useful element {u} produces {e}, forming a {u} to {e} chain that turns energy into {m}.',xHelp:'{E} works alongside the useful element {u} to balance the chart.',xTiao:'It is also needed for climate.',
+ jKe:'It directly controls the useful element {u}, attacking what you need most.',jFeed:'It makes your already excessive energy even stronger.',jDrain:'It further drains or suppresses you when you are already weak.',jGenJi:'It feeds {j}, acting as an accomplice.',jHot:'It makes an already hot, dry chart hotter and drier.',jCold:'It makes an already cold, damp chart colder.',jHidden:'It is not obvious in the stems but hides in the branches with real force.',
+ idle:'Little effect on the chart; a bystander.',keNote:'Note: control between elements is not bad in itself. From the day master’s view, what you control is wealth and what controls you is status. For a strong chart both use up surplus energy; only a weak chart feels them as a burden.',
+ howH:'How to strengthen it: practical steps',howY:'Add {e} ({r})',howJ:'Limit {e} ({r})',howCol:'Lucky colors: {c}; favorable directions: {d}',howInd:'Good industries: {i}',howColJ:'Colors to use less: {c}',
+ act:[['work with like-minded partners and build a reliable team','exercise regularly to build stamina and confidence','state your position clearly instead of over-accommodating'],['produce more output: writing, teaching, creating, showing your expertise','turn talent into a portfolio you can keep showing','express ideas and act on them'],['track spending and keep a budget','price your expertise and negotiate pay actively','save or invest a fixed amount every month','take part in business, sales or resource management'],['set clear goals and deadlines','join organizations with structure and promotion paths','take on responsibility and grow under pressure','build disciplined routines'],['keep learning and earn credentials','learn from mentors and seek guidance from seniors','protect rest time for thinking and recharging','lean on platforms and credentials']],
+ elAct:[['spend time with plants and nature, hiking or gardening','mornings and spring suit planning and starting new things'],['get sunlight and keep active and enthusiastic','go to social events and speak in public'],['keep regular hours and steady meals','dig deep in one field and build trust and reputation'],['value rules and order; declutter regularly','autumn suits wrapping up, reviewing and deciding'],['drink plenty of water; swim, visit lakes, rivers or hot springs','stay social and on the move; stay flexible','use 9 to 11 pm for quiet planning and sleep before 11']],
+ avoid:[['avoid head-on rivalry and acting on impulse','keep joint ventures with friends clear and never guarantee loans'],['leave room in what you say; avoid sharp edges','do not spread yourself too thin'],['do not chase money with leverage or speculation','do not trade study, health or reputation for income'],['avoid long stays in high-pressure environments','do not fight head-on; learn to refuse unreasonable demands'],['avoid overthinking and procrastination','depend less on others and leave your comfort zone']],
+ sep:', ',colon:': ',foot:'Based on classical Ziping methods and this tool’s calculations; for cultural reference only.'}
+};
+const DZL=()=>DZ[lang]||DZ.zh;
+function deepData(c){
+  const Z=DZL(),Lg=L(),P=c.P,dmE=c.dmE,role=c.role,U=c.fin,el=e=>Lg.el[e],cat=e=>mod(e-dmE,5),f=(s,v)=>pzF(s,Object.assign({E:v&&v.e?pzCap(v.e):''},v));
+  const sc=scoreChart(c),v=finalScores(sc,getMan()[c.sig]||{}),fv=[0,1,2,3].map(i=>Math.round(v[i]*20));
+  const found=Math.round(fv.reduce((a,b)=>a+b,0)/4);
+  const visG=[0,1,3].map(i=>tg(c.dm,P[i].s)),visC=visG.map(g=>Math.floor(g/2)),hasC=k=>visC.includes(k),hasG=g=>visG.includes(g);
+  const str=[],weak=[],J0=lang==='en'?' ':'';
+  // strengths
+  const patU=(dmE+c.patCat)%5===U||(c.patCat===0&&HID[P[1].b].slice(1).some(h=>SE(h)===U&&[0,1,3].some(i=>P[i].s===h)));
+  if(patU)str.push(Z.sPat);
+  if(c.uPos.length&&c.sr>=1)str.push(f(Z.sRooted,{u:el(U)}));else if(c.uPos.length)str.push(f(Z.sTou,{u:el(U)}));
+  if(c.uLing)str.push(f(Z.sLing,{u:el(U)}));
+  if(c.agreeI===0)str.push(Z.sAgree);
+  if(c.cls===2)str.push(Z.sBal);
+  const miss=[0,1,2,3,4].filter(e=>c.hidCnt[e]===0);
+  if(!miss.length)str.push(Z.sFull);
+  const cb=[];if(hasG(6)&&hasC(1))cb.push('shazhi');if(hasC(3)&&hasC(4))cb.push('shayin');if(hasC(1)&&hasC(2))cb.push('shishangcai');if(hasC(2)&&hasC(3))cb.push('caiguan');if(hasG(3)&&hasC(4))cb.push('shangyin');
+  if(cb.length)str.push(f(Z.sCombo,{n:cb.map(k=>SL().combo[k]).join(Z.sep)}));
+  // weak spots
+  miss.forEach(e=>{const r=role[e];weak.push(f(Z.wMiss,{e:el(e),cat:Lg.cat[cat(e)]})+J0+f(r<=1?Z.wMissGood:r>=3?Z.wMissBad:Z.wMissMid,{e:el(e)}));});
+  const tot=c.elW.reduce((a,b)=>a+b,0)||1;
+  c.elW.forEach((w,e)=>{const p=w/tot;if(p<0.36||role[e]<=1)return;
+    const why=gen(U)===e?f(Z.wHeavyGen,{e:el(e),u:el(U)}):e===dmE&&c.cls>=3?Z.wHeavySelf:Z.wHeavyBad;
+    weak.push(f(Z.wHeavy,{e:el(e),p:Math.round(p*100)})+J0+why);});
+  if(c.tiao!==null&&c.tiao!==undefined){const te=c.tiao,n=c.hidCnt[te];if(n<=1)weak.push(f(Z.wCli,{t:Lg.temp[c.tI],d:Lg.dry[c.dI],e:el(te),has:n===0?Z.hasNo:Z.hasWeak}));}
+  {const J=ctrl(U);if(role[J]>=3){const pos=[];for(let i=0;i<4;i++){pos.push({k:'s'+i,e:SE(P[i].s),n:Z.stN[i],col:i,row:0});pos.push({k:'b'+i,e:BE[P[i].b],n:Z.brN[i],col:i,row:1});}
+    let hit=null;pos.forEach(a=>pos.forEach(b=>{if(hit||a.e!==J||b.e!==U)return;const adj=(a.row===b.row&&Math.abs(a.col-b.col)===1)||(a.col===b.col&&a.row!==b.row);if(adj&&!(a.row===0&&a.col===2))hit=f(Z.adjT,{a:a.n,b:b.n});}));
+    if(hit)weak.push(f(Z.wAdj,{j:el(J),u:el(U),pos:hit}));}}
+  const rels=c.brRel.filter(r=>['chong','xing','zixing','hai'].includes(r.t));
+  if(rels.length)weak.push(f(Z.wRel,{list:rels.map(r=>f(Z.relP,{r:r.chars.map(b=>B[b]).join('')+J0+Lg.rel[r.t],p:[...new Set(r.m)].map(i=>Z.pal[i]).join(Z.sep)})).join(Z.sep)}));
+  if(c.sr===0&&c.wr===0)weak.push(f(Z.wNoRoot,{u:el(U)}));else if(!c.uPos.length)weak.push(f(Z.wNoTou,{u:el(U)}));
+  c.flags.filter(k=>k!=='f_clean').forEach(k=>{const t=(IP[lang]&&IP[lang].flag||IP.zh.flag)[k];if(t)weak.push(pzCap(t));});
+  // element roles and reasons
+  const J4=role.indexOf(4),hot=c.tI>=3||c.dI>=3,cold=c.tI<=1;
+  const rows=[0,1,2,3,4].sort((a,b)=>role[a]-role[b]).map(e=>{const r=role[e],k=cat(e),why=[];
+    const vis=[0,1,3].filter(i=>SE(P[i].s)===e).length+(e===dmE?1:0);
+    const pres=vis?f(Z.prTou,{n:vis}):c.hidCnt[e]?Z.prHid:Z.prNone;
+    if(r===0){
+      if(c.fy&&U===c.fyE){if(c.cls<=1)why.push(f(k===4?Z.yWeakYin:Z.yWeakBj,{e:el(e)}));else why.push(f([Z.yStrongBj,Z.yStrongShi,Z.yStrongCai,Z.yStrongGuan,Z.yStrongYin][k],{e:el(e)}));}
+      else if(c.cls<=1)why.push(f(k===4?Z.yWeakYin:k===0?Z.yWeakBj:Z.yBal,{e:el(e)}));
+      else if(c.cls>=3)why.push(f([Z.yStrongBj,Z.yStrongShi,Z.yStrongCai,Z.yStrongGuan,Z.yStrongYin][k],{e:el(e)}));
+      else why.push(f(Z.yBal,{e:el(e)}));
+      if(patU)why.push(f(Z.yPat,{e:el(e)}));
+      if(c.tiao===e)why.push(f(Z.yTiao,{t:Lg.temp[c.tI],d:Lg.dry[c.dI],e:el(e)}));
+    }else if(r===1){
+      why.push(f(gen(U)===e?Z.xGenU:gen(e)===U?Z.xFromU:Z.xHelp,{e:el(e),u:el(U),m:Z.catM[k]}));
+      if(c.tiao===e)why.push(Z.xTiao);
+    }else if(r>=3){
+      if(ctrl(U)===e)why.push(f(Z.jKe,{u:el(U)}));
+      if(c.cls>=3&&(k===0||k===4))why.push(Z.jFeed);
+      if(c.cls<=1&&(k===1||k===2||k===3))why.push(Z.jDrain);
+      if(r===3&&J4>=0&&gen(J4)===e)why.push(f(Z.jGenJi,{j:el(J4)}));
+      if(hot&&e===1)why.push(Z.jHot);if(cold&&e===4)why.push(Z.jCold);
+      if(!vis&&c.hidCnt[e]>=3)why.push(Z.jHidden);
+      if(!why.length)why.push(Z.jFeed);
+    }else why.push(Z.idle);
+    return {e,r,k,pres,why};});
+  const showKe=rows.some(x=>x.r<=1&&(x.k===2||x.k===3)&&c.cls>=3);
+  // how to strengthen
+  const fav=rows.filter(x=>x.r<=1),bad=rows.filter(x=>x.r>=3);
+  return {found,fv,str,weak,rows,showKe,fav,bad};
+}
+function deepHTML(){
+  if(!C)return '';
+  const d=deepData(C),Z=DZL(),Lg=L(),p=pal(),ec=e=>p.el[e],col=v=>v>=70?p.el[0]:v<50?p.ch:p.el[2];
+  const li=a=>`<ul class="dlist">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  let h=`<div class="deep"><h3 class="dh">${esc(Z.h)}</h3>`;
+  h+=`<details open class="dsec"><summary>${esc(Z.fH)}</summary><p>${esc(pzF(Z.fIntro,{v:d.found}))}</p><div class="pbars">`+
+    d.fv.map((x,i)=>`<div class="pbar"><span>${esc(Z.fItems[i])}</span><i><em style="width:${x}%;background:${col(x)}"></em></i><b>${x}</b><span class="hint">${esc(pzCap(Z.fItemD[i]))}</span></div>`).join('')+`</div>`+
+    `<h4>${esc(Z.strH)}</h4>${d.str.length?li(d.str):`<p class="hint">${esc(Z.noStr)}</p>`}<h4>${esc(Z.weakH)}</h4>${d.weak.length?li(d.weak):`<p class="hint">${esc(Z.noWeak)}</p>`}</details>`;
+  h+=`<details open class="dsec"><summary>${esc(Z.roleH)}</summary><p class="hint">${esc(Z.roleIntro)}</p>`+
+    d.rows.map(x=>`<div class="drow"><div class="dtag"><b style="color:${ec(x.e)}">${esc(Lg.el[x.e])}</b><span class="rl r${x.r}">${esc(Lg.role[x.r])}</span></div><div><div class="hint">${esc(Lg.cat[x.k]+Z.colon+Z.catM[x.k])}${Z.sep}${esc(x.pres)}</div>${li(x.why)}</div></div>`).join('')+
+    (d.showKe?`<p class="hint dnote">${esc(Z.keNote)}</p>`:'')+`</details>`;
+  h+=`<details open class="dsec"><summary>${esc(Z.howH)}</summary>`+
+    d.fav.map(x=>`<h4><span style="color:${ec(x.e)}">${esc(pzF(Z.howY,{e:Lg.el[x.e],r:Lg.role[x.r]}))}</span></h4>`+li([...Z.act[x.k],...Z.elAct[x.e]].map(pzCap))+
+      `<p class="hint">${esc(pzF(Z.howCol,{c:Lg.color[x.e],d:Lg.dir[x.e]}))}${lang==='en'?'. ':'；'}${esc(pzF(Z.howInd,{i:Lg.ind[x.e]}))}</p>`).join('')+
+    d.bad.map(x=>`<h4><span style="color:${ec(x.e)}">${esc(pzF(Z.howJ,{e:Lg.el[x.e],r:Lg.role[x.r]}))}</span></h4>`+li(Z.avoid[x.k].map(pzCap))+`<p class="hint">${esc(pzF(Z.howColJ,{c:Lg.color[x.e]}))}</p>`).join('')+
+    `</details><p class="hint">${esc(Z.foot)}</p></div>`;
+  return h;
 }
 
 /* ---------- UI ---------- */
@@ -1677,18 +2053,18 @@ function renderStrips(){
   $('luckstrip').innerHTML=C.luck.map((l,k)=>{const r=rateP(l,C);return `<button class="lc" aria-pressed="${k===SEL.luck}" data-k="${k}"><div class="gz"><span style="color:${p.el[SE(l.s)]}">${S[l.s]}</span><span style="color:${p.el[BE[l.b]]}">${B[l.b]}</span></div><div class="meta">${cy>=l.startY&&cy<l.startY+10?'<span style="color:var(--seal)">● </span>':''}${l.startY}</div><div class="meta"><span class="dot" style="background:${RC[r.i]}"></span>${l.age}${T('ageU')}</div></button>`;}).join('');
   const l=C.luck[SEL.luck],ys=[];for(let y=l.startY;y<l.startY+10;y++)ys.push(y);
   $('yearstrip').innerHTML=ys.map(y=>{const pp={s:mod(y-4,10),b:mod(y-4,12)},r=rateP(pp,C);return `<button class="lc" aria-pressed="${y===SEL.year}" data-y="${y}"><div class="gz"><span style="color:${p.el[SE(pp.s)]}">${S[pp.s]}</span><span style="color:${p.el[BE[pp.b]]}">${B[pp.b]}</span></div><div class="meta">${y===cy?'<span style="color:var(--seal)">● </span>':''}${y}</div><div class="meta"><span class="dot" style="background:${RC[r.i]}"></span>${L().rating[r.i]}</div></button>`;}).join('');
-  $('luckstrip').querySelectorAll('button').forEach(b=>b.onclick=()=>{SEL.luck=+b.dataset.k;const L0=C.luck[SEL.luck];SEL.year=(cy>=L0.startY&&cy<L0.startY+10)?cy:L0.startY;renderChart();renderStrips();if(TAB===3)renderTab();});
-  $('yearstrip').querySelectorAll('button').forEach(b=>b.onclick=()=>{SEL.year=+b.dataset.y;renderChart();renderStrips();if(TAB===3)renderTab();});
+  $('luckstrip').querySelectorAll('button').forEach(b=>b.onclick=()=>{SEL.luck=+b.dataset.k;const L0=C.luck[SEL.luck];SEL.year=(cy>=L0.startY&&cy<L0.startY+10)?cy:L0.startY;renderChart();renderStrips();if(TAB===4)renderTab();});
+  $('yearstrip').querySelectorAll('button').forEach(b=>b.onclick=()=>{SEL.year=+b.dataset.y;renderChart();renderStrips();if(TAB===4)renderTab();});
 }
 function renderTab(){
-  const f=[tabBasic,tabStructure,tabPattern,tabFortune,tabDomains,tabApply,tabScore][TAB];
-  $('tabpanel').innerHTML=f(C,SEL);if(TAB===6)bindScore();
+  const f=[tabScore,tabBasic,tabStructure,tabPattern,tabFortune,tabDomains,tabApply][TAB];
+  $('tabpanel').innerHTML=f(C,SEL);if(TAB===0)bindScore();
 }
 function goTabs(){const a=$('tabsAnchor');if(!a)return;const top=a.getBoundingClientRect().top+window.scrollY;if(window.scrollY>top)window.scrollTo({top,behavior:'auto'});
   const b=$('tab'+TAB);if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'});}
 function stuckCheck(){const a=$('tabsAnchor'),n=$('tabs');if(a&&n)n.classList.toggle('stuck',a.getBoundingClientRect().top<0);}
 window.addEventListener('scroll',stuckCheck,{passive:true});
-function initDate(){const pr=(FORM.date||'').split('-').map(Number),yy=pr[0]||0,mm=pr[1]||0,dd=pr[2]||0,ph=k=>`<option value="">${T(k)}</option>`;
+function initDate(){const pr=(FORM.date||'2000-01-01').split('-').map(Number),yy=pr[0]||0,mm=pr[1]||0,dd=pr[2]||0,ph=k=>`<option value="">${T(k)}</option>`;
   const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   let o=ph('yL');for(let y=1900;y<=2100;y++)o+=`<option value="${y}"${y===yy?' selected':''}>${lang==='en'?y:y+'年'}</option>`;$('f-y').innerHTML=o;
   o=ph('moL');for(let m=1;m<=12;m++)o+=`<option value="${m}"${m===mm?' selected':''}>${lang==='en'?MN[m-1]:m+'月'}</option>`;$('f-mo').innerHTML=o;
@@ -1723,11 +2099,11 @@ function renderAll(){renderStatic();renderLayers();if(!C){$('chartwrap').innerHT
 /* saved charts */
 function getSaved(){try{return JSON.parse(localStorage.getItem('bazi.saved.v1')||'[]');}catch(e){return [];}}
 function setSaved(a){try{localStorage.setItem('bazi.saved.v1',JSON.stringify(a));}catch(e){}}
-function saveChart(){const f=readForm(),a=getSaved(),sig=sigOf(f);const label=(f.name||T('savedName'))+' '+f.date+' '+f.time;const rest=a.filter(e=>sigOf(e.f)!==sig);rest.unshift({label,f,manual:getMan()[sig]||{}});setSaved(rest.slice(0,30));renderSaved();if(TAB===6)renderTab();}
+function saveChart(){const f=readForm(),a=getSaved(),sig=sigOf(f);const label=(f.name||T('savedName'))+' '+f.date+' '+f.time;const rest=a.filter(e=>sigOf(e.f)!==sig);rest.unshift({label,f,manual:getMan()[sig]||{}});setSaved(rest.slice(0,30));renderSaved();if(TAB===0)renderTab();}
 function renderSaved(){const a=getSaved(),box=$('savedbox');if(!box)return;if(!a.length){box.innerHTML='';return;}
   box.innerHTML=`<h3>${T('saved')}</h3><ul>${a.map((s,k)=>`<li><span>${esc(s.label)}</span><span><button data-k="${k}" class="ld">${T('load')}</button><button data-k="${k}" class="del">${T('del')}</button></span></li>`).join('')}</ul>`;
   box.querySelectorAll('.ld').forEach(b=>b.onclick=()=>{const e=getSaved()[+b.dataset.k];const f0=Object.assign({},e.f);f0.city=normKey(f0.city);FORM=f0;if(e.manual&&Object.keys(e.manual).length){const m=getMan();m[sigOf(f0)]=e.manual;setMan(m);}buildForm();cast();});
-  box.querySelectorAll('.del').forEach(b=>b.onclick=()=>{const x=getSaved();x.splice(+b.dataset.k,1);setSaved(x);renderSaved();if(TAB===6)renderTab();});}
+  box.querySelectorAll('.del').forEach(b=>b.onclick=()=>{const x=getSaved();x.splice(+b.dataset.k,1);setSaved(x);renderSaved();if(TAB===0)renderTab();});}
 /* export */
 function exportName(ext){return `bazi-${(C.inp.name||'chart').replace(/[^\w\u4e00-\u9fff\u3040-\u30ff-]/g,'')}-${C.inp.y}${String(C.inp.m).padStart(2,'0')}${String(C.inp.d).padStart(2,'0')}.${ext}`;}
 function svgString(scale){const el=$('chartsvg');if(!el)return null;const vb=el.getAttribute('viewBox').split(' ').map(Number);const cl=el.cloneNode(true);cl.setAttribute('width',vb[2]*scale);cl.setAttribute('height',vb[3]*scale);cl.removeAttribute('id');return new XMLSerializer().serializeToString(cl);}
@@ -1739,13 +2115,14 @@ function composedSVG(scale){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W*scale}" height="${H*scale}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${pal().dark?'#141518':'#ECE8DF'}"/>${nest(chart,0,0,w1,h1)}${nest(rad,(W-w2)/2,h1+g,w2,h2)}${nest(tab,0,h1+g*2+h2,w3,h3)}</svg>`;
 }
 async function doExport(kind){
-  if(!DL||!C)return;const btn=$(kind==='png'?'b-png':'b-svg');
+  if(!C)return;const btn=$(kind==='png'?'b-png':'b-svg');
   try{
     let data;
     if(kind==='svg')data=composedSVG(1);
     else{const s=composedSVG(2),img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);});
       const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;cv.getContext('2d').drawImage(img,0,0);data=await new Promise(r=>cv.toBlob(r,'image/png'));}
-    await DL.save({filename:exportName(kind),data});
+    if(DL)await DL.save({filename:exportName(kind),data});
+    else{const b0=typeof data==='string'?new Blob([data],{type:'image/svg+xml'}):data,u=URL.createObjectURL(b0),a=document.createElement('a');a.href=u;a.download=exportName(kind);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
   }catch(e){if(e&&(e.code==='unavailable'||e.code==='not_granted')){$('b-png').hidden=true;$('b-svg').hidden=true;}}
 }
 $('tipbar-see').onclick=()=>{const t=$('tipcard');t.scrollIntoView({behavior:'smooth',block:'center'});};
@@ -1753,7 +2130,7 @@ $('tipbar-x').onclick=()=>{try{sessionStorage.setItem('bazi.tipoff','1');}catch(
 $('b-png').onclick=()=>doExport('png');$('b-svg').onclick=()=>doExport('svg');
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('bazi.lang',lang);}catch(e){}readForm();buildForm();const inp=toInput(FORM);if(C&&!inp.err)C=compute(inp);renderAll();});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderAll());
-let RZ=null,RW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(TAB===6&&C&&Math.abs(window.innerWidth-RW)>40){RW=window.innerWidth;renderTab();}},200);});
+let RZ=null,RW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(TAB===0&&C&&Math.abs(window.innerWidth-RW)>40){RW=window.innerWidth;renderTab();}},200);});
 new MutationObserver(()=>renderAll()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 buildForm();renderStatic();renderLayers();if(FORM.date&&FORM.time)cast();else $('chartwrap').innerHTML=`<div class="empty">${esc(T('emptyHint'))}</div>`;
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){DL=await window.claude.use('downloads');if(DL){$('b-png').hidden=false;$('b-svg').hidden=false;}}}catch(e){}})();
